@@ -536,5 +536,16 @@
     "color": "#0052D9",
     "effort": "high",
     "harness": "WorkBuddy"
+  },
+  {
+    "id": "glm-5.4-zcode",
+    "name": "GLM 5.4 (ZCode)",
+    "port": 5150,
+    "fallbackPort": null,
+    "path": "/glm-5.4-zcode/",
+    "tag": "Zhipu AI",
+    "color": "#8B5CF6",
+    "effort": "max",
+    "harness": "ZCode"
   }
 ]

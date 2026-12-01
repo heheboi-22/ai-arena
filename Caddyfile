@@ -70,6 +70,7 @@
 	import route_model gemini-4-neon-antigravity 5147
 	import route_model gpt-6.2-astra-codex 5148
 	import route_model hy4-flash-workbuddy 5149
+	import route_model glm-5.4-zcode 5150
 
 	# --------------------------------------------------------------------------
 	# Aggregator Dashboard & Static Assets

@@ -1,0 +1,21 @@
+{
+  "name": "pocket-world-glm-5.4-zcode",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pocket World — a procedural, interactive 3D floating-island diorama built with Three.js, Vite and TypeScript.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.2",
+    "vite": "^8.3.0"
+  }
+}

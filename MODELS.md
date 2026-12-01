@@ -56,6 +56,7 @@ Kolom harness dan provider sudah terisi semua.
 | HY 3 | ? | default | WorkBuddy | WorkBuddy | `hy3-workbuddy` |
 | HY 4 | ? | default | WorkBuddy | WorkBuddy | `hy-4-workbuddy` |
 | HY 4 Flash | ? | high | WorkBuddy | WorkBuddy | `hy4-flash-workbuddy` |
+| GLM 5.4 | Zhipu AI | max | ZCode | Z.ai | `glm-5.4-zcode` |
 | Gemini 4 Hydrogen | Google | high | Web | Google | `gemini-4-hydrogen-web` |
 | Gemini 4 Argon | Google * | high | Web | Google | `gemini-4-argon-web` |
 | Orchestrator (Argon) | Google * | high | Google Antigravity | Google | `orchestrator-argon-antigravity` |
@@ -229,6 +230,8 @@ lengkap (dikirim Arista Latif lewat WhatsApp) dan terdaftar di port 5136.
 `hy4-flash-workbuddy` berisi source Pocket World lengkap (Three.js + Vite +
 TypeScript, `tsc --noEmit` + `vite build` lolos, 18/18 pemeriksaan headless
 Chromium) dan terdaftar di port 5149.
+`glm-5.4-zcode` berisi source Pocket World lengkap (Three.js + Vite + TypeScript)
+dan terdaftar di port 5150.
 `claude-fable-5.2-claude` berisi source Pocket World lengkap dan terdaftar di
 port 5139 (di upstream tercatat 5132, digeser karena 5132-5138 sudah dipakai
 world lain di working tree mesin ini).

@@ -1,5 +1,5 @@
 # ==============================================================================
-# AI Arena: one image, one container, 49 processes
+# AI Arena: one image, one container, 50 processes
 # ==============================================================================
 #   docker compose up -d --build     then open http://localhost:8080/
 #
@@ -449,6 +449,16 @@ RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
 
+# 5150  glm-5.4-zcode  (Pocket World - procedural floating-island diorama)
+FROM ${NODE_IMAGE} AS m-glm-5.4-zcode
+WORKDIR /src
+COPY glm-5.4-zcode/package.json glm-5.4-zcode/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY glm-5.4-zcode/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
 # ==============================================================================
 # Stage: the console (React + Astryx), built to plain static files
 # ==============================================================================
@@ -531,6 +541,7 @@ COPY --from=m-gpt-6.2-astra-codex /out /srv/models/gpt-6.2-astra-codex
 COPY --from=m-gemini-4-neon-web /out /srv/models/gemini-4-neon-web
 COPY --from=m-gemini-4-neon-antigravity /out /srv/models/gemini-4-neon-antigravity
 COPY --from=m-hy4-flash-workbuddy /out /srv/models/hy4-flash-workbuddy
+COPY --from=m-glm-5.4-zcode /out /srv/models/glm-5.4-zcode
 
 # Installed at /etc/supervisord.conf on purpose: that is the first path
 # supervisorctl searches, so `supervisorctl status` inside the container works
