@@ -238,9 +238,10 @@ export function createHouse(mats: Materials, glow: Texture): House {
       // windows glow in daylight too, but really come alive after dark
       mats.glass.emissiveIntensity = lights * (1.3 + 1.5 * night);
       mats.lantern.emissiveIntensity = 0.15 + lights * (1.6 + 1.6 * night);
-      light.intensity = lights * (2.5 + 14 * night);
+      // a warm spill rather than a floodlight: the yard brightens without blowing out
+      light.intensity = lights * (2.0 + 6.5 * night);
       lanternLight.intensity = lights * (0.5 + 2.5 * night);
-      (pool.material as MeshBasicMaterial).opacity = lights * (0.22 + 0.4 * night);
+      (pool.material as MeshBasicMaterial).opacity = lights * (0.18 + 0.26 * night);
     },
   };
 }

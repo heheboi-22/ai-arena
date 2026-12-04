@@ -1,6 +1,7 @@
 import {
   BufferAttribute,
   Color,
+  DoubleSide,
   DynamicDrawUsage,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -119,6 +120,9 @@ export class Rain {
     this.material = new ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: FRAG,
+      // a streak is a thin billboard built in view space; either winding may
+      // face the camera depending on the fall direction, so cull neither side
+      side: DoubleSide,
       transparent: true,
       depthWrite: false,
       uniforms: {

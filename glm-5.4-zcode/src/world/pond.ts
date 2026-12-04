@@ -53,11 +53,13 @@ const FRAG = /* glsl */ `
 
   // Expanding rings left by raindrops. Each grid cell owns one drop that re-falls on a
   // hashed schedule; neighbours are sampled so rings may cross cell borders freely.
-  vec2 rainRings(vec2 world, float scale, float speed) {
+  // Returns the surface slope in xy and the ring height in z (crest positive).
+  vec3 rainRings(vec2 world, float scale, float speed) {
     vec2 g = world * scale;
     vec2 cell = floor(g);
     vec2 f = fract(g);
     vec2 grad = vec2(0.0);
+    float height = 0.0;
     for (int y = -1; y <= 1; y++) {
       for (int x = -1; x <= 1; x++) {
         vec2 o = vec2(float(x), float(y));
@@ -70,17 +72,23 @@ const FRAG = /* glsl */ `
         float phase = fract(uTime * speed + h3);
         float radius = phase * 0.8;
         float fade = (1.0 - phase) * (1.0 - phase);
-        float ring = exp(-pow((r - radius) * 24.0, 2.0)) * fade;
-        grad += (d / max(r, 1e-4)) * ring;
+        // a crest with a trough just inside it, so each ring reads as a raised lip
+        float dr = r - radius;
+        float dt = r - radius + 0.07;
+        float crest = exp(-pow(dr * 24.0, 2.0)) * fade;
+        float trough = exp(-pow(dt * 20.0, 2.0)) * fade;
+        float slope = -48.0 * dr * crest + 24.0 * dt * trough;
+        grad += (d / max(r, 1e-4)) * slope;
+        height += crest - 0.6 * trough;
       }
     }
-    return grad;
+    return vec3(grad, height);
   }
 
   void main() {
     vec2 p = vWorld.xz;
     float t = uTime * (0.6 + uWind * 0.9);
-    float amp = 0.02 + 0.03 * uWind;
+    float amp = 0.035 + 0.045 * uWind;
 
     // broad, lazy waves: three travelling sines, with their analytic slope
     vec2 grad;
@@ -89,8 +97,10 @@ const FRAG = /* glsl */ `
     grad *= amp;
 
     // raindrops: two layers at different scales and rates
-    grad += rainRings(p, 3.0, 0.9) * 0.05 * uRain;
-    grad += rainRings(p + 13.0, 4.7, 1.3) * 0.035 * uRain;
+    vec3 dropsA = rainRings(p, 3.0, 1.3);
+    vec3 dropsB = rainRings(p + 13.0, 4.7, 1.8);
+    grad += (dropsA.xy * 0.05 + dropsB.xy * 0.035) * uRain;
+    float rings = (dropsA.z * 0.6 + dropsB.z * 0.4) * uRain;
 
     vec3 n = normalize(vec3(-grad.x, 1.0, -grad.y));
     vec3 viewDir = normalize(cameraPosition - vWorld);
@@ -114,6 +124,11 @@ const FRAG = /* glsl */ `
     // pale lapping line where the water meets the bank
     float edge = smoothstep(0.94, 1.04, length(vP));
     col = mix(col, mix(uSkyHorizon, vec3(1.0), 0.5) * (0.35 + 0.65 * uDaylight), edge * 0.4);
+
+    // rain rings catch the skylight on their crests and shade their troughs,
+    // so they stay readable even when the sun itself is hidden by cloud
+    col *= 1.0 + rings * 0.8;
+    col += vec3(0.5, 0.6, 0.7) * max(rings, 0.0) * 0.05;
 
     float fog = smoothstep(uFogNear, uFogFar, distance(cameraPosition, vWorld));
     col = mix(col, uFogColor, fog);
