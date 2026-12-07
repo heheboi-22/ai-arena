@@ -459,6 +459,16 @@ RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
 
+# 5151  qwen4-35b-a3b-local  (Pocket World - procedural floating-island diorama)
+FROM ${NODE_IMAGE} AS m-qwen4-35b-a3b-local
+WORKDIR /src
+COPY qwen4-35b-a3b-local/package.json ./
+RUN --mount=type=cache,target=/root/.npm npm install --prefer-offline --no-audit --no-fund
+COPY qwen4-35b-a3b-local/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
 # ==============================================================================
 # Stage: the console (React + Astryx), built to plain static files
 # ==============================================================================
@@ -542,6 +552,7 @@ COPY --from=m-gemini-4-neon-web /out /srv/models/gemini-4-neon-web
 COPY --from=m-gemini-4-neon-antigravity /out /srv/models/gemini-4-neon-antigravity
 COPY --from=m-hy4-flash-workbuddy /out /srv/models/hy4-flash-workbuddy
 COPY --from=m-glm-5.4-zcode /out /srv/models/glm-5.4-zcode
+COPY --from=m-qwen4-35b-a3b-local /out /srv/models/qwen4-35b-a3b-local
 
 # Installed at /etc/supervisord.conf on purpose: that is the first path
 # supervisorctl searches, so `supervisorctl status` inside the container works

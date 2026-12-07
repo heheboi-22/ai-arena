@@ -547,5 +547,16 @@
     "color": "#8B5CF6",
     "effort": "max",
     "harness": "ZCode"
+  },
+  {
+    "id": "qwen4-35b-a3b-local",
+    "name": "Qwen 4 35B A3B (Local)",
+    "port": 5151,
+    "fallbackPort": null,
+    "path": "/qwen4-35b-a3b-local/",
+    "tag": "Alibaba",
+    "color": "#6366F1",
+    "effort": "default",
+    "harness": "Local"
   }
 ]

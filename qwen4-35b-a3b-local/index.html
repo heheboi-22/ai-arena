@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" class="booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Pocket World v2: an interactive 3D diorama of a tiny floating island, rebuilt from scratch." />
+    <meta name="theme-color" content="#cfdde6" />
+    <title>Pocket World · v2</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 28c0-5 11-9 24-9s24 4 24 9c0 4-5 6-12 8l-12 20-12-20C13 34 8 32 8 28z' fill='%2386b45e'/%3E%3Cpath d='M20 36l12 20 12-20c-4 1-8 2-12 2s-8-1-12-2z' fill='%238d7663'/%3E%3Crect x='25' y='17' width='14' height='11' fill='%23f6ecd8'/%3E%3Cpath d='M23 18l9-7 9 7' fill='none' stroke='%23c05f43' stroke-width='3.4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="stage" class="stage"></div>
+
+      <aside class="panel" id="panel" aria-label="Pocket World controls" data-expanded="true">
+        <header class="panel__header">
+          <div class="brand">
+            <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M8 28c0-5 11-9 24-9s24 4 24 9c0 4-5 6-12 8l-12 20-12-20C13 34 8 32 8 28z" fill="#86b45e" />
+              <path d="M20 36l12 20 12-20c-4 1-8 2-12 2s-8-1-12-2z" fill="#8d7663" />
+              <rect x="25" y="17" width="14" height="11" fill="#f6ecd8" />
+              <path d="M23 18l9-7 9 7" fill="none" stroke="#c05f43" stroke-width="3.4" stroke-linejoin="round" />
+            </svg>
+            <div>
+              <h1 class="brand__title">Pocket World</h1>
+              <p class="brand__tagline">Second take, same little island</p>
+            </div>
+          </div>
+          <button
+            class="panel__toggle"
+            id="panel-toggle"
+            type="button"
+            aria-expanded="true"
+            aria-controls="panel-body"
+          >
+            <span class="panel__toggle-label">Hide</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12l5-5 5 5" /></svg>
+          </button>
+        </header>
+
+        <div class="panel__body" id="panel-body">
+          <div class="control control--time">
+            <div class="control__row">
+              <label for="time" class="control__label">Time of day</label>
+              <output for="time" id="time-out" class="control__value">
+                <span id="time-clock">16:00</span>
+                <span class="control__chip" id="time-phase">Afternoon</span>
+              </output>
+            </div>
+            <input type="range" id="time" class="slider slider--time" min="0" max="24" step="0.25" value="16" />
+            <div class="ticks" aria-hidden="true">
+              <span>0</span><span>6</span><span>12</span><span>18</span><span>24</span>
+            </div>
+          </div>
+
+          <fieldset class="control control--weather">
+            <legend class="control__label">Weather</legend>
+            <div class="segmented">
+              <input type="radio" name="weather" id="weather-clear" value="clear" checked />
+              <label for="weather-clear">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4.2" />
+                  <path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+                </svg>
+                Clear
+              </label>
+              <input type="radio" name="weather" id="weather-rain" value="rain" />
+              <label for="weather-rain">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 15.5a4.5 4.5 0 0 1 .6-8.96A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 7z" />
+                  <path d="M8.5 18.5l-1 2M12.5 18.5l-1 2M16.5 18.5l-1 2" />
+                </svg>
+                Rain
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="control control--wind">
+            <div class="control__row">
+              <label for="wind" class="control__label">Wind</label>
+              <output for="wind" id="wind-out" class="control__value">
+                <span id="wind-pct">30%</span>
+                <span class="control__chip" id="wind-word">Breeze</span>
+              </output>
+            </div>
+            <input type="range" id="wind" class="slider slider--wind" min="0" max="100" step="1" value="30" />
+          </div>
+
+          <div class="control control--switch">
+            <label for="lights" class="control__label">House lights</label>
+            <input type="checkbox" role="switch" id="lights" class="switch" aria-checked="false" />
+          </div>
+
+          <button type="button" id="reset" class="reset">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 1.8-4.3M4 3.5v3.2h3.2" /></svg>
+            Reset world
+          </button>
+
+          <p class="hint">
+            <span>Drag to orbit</span><span aria-hidden="true">·</span><span>Scroll or pinch to zoom</span><span aria-hidden="true">·</span><span>Tap the house to switch its lights</span>
+          </p>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="fallback" id="fallback" hidden>
+        <div class="fallback__card">
+          <h1>Pocket World</h1>
+          <p id="fallback-message">This experience needs WebGL 2, which isn’t available in this browser.</p>
+          <p class="fallback__hint">Try a current version of Chrome, Edge, Firefox or Safari, and make sure hardware acceleration is enabled.</p>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="fallback">
+          <div class="fallback__card">
+            <h1>Pocket World</h1>
+            <p>Pocket World needs JavaScript to build its little island.</p>
+          </div>
+        </div>
+      </noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
