@@ -42,15 +42,8 @@ body {
   height: 100%;
   display: block;
   touch-action: none;
+  /* only until the camera controls connect: they then keep the cursor as an inline style */
   cursor: grab;
-}
-
-#scene:active {
-  cursor: grabbing;
-}
-
-#scene.hover {
-  cursor: pointer;
 }
 
 :focus-visible {
@@ -73,7 +66,10 @@ body {
   box-shadow:
     0 12px 32px rgba(40, 28, 16, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  overflow: hidden;
+  /* never taller than the window; its contents scroll instead */
+  max-height: calc(100dvh - 40px);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .panel-bar {
@@ -493,15 +489,20 @@ output {
   color: var(--ink-soft);
 }
 
-/* ---------- phones: the panel docks along the bottom and starts collapsed ---------- */
+/* ---------- small screens: the panel docks along the bottom and starts collapsed ----------
+   Phones either way round, tablets held in portrait, and any window too short for the
+   floating panel. Mirrors DOCKED_QUERY in main.ts. */
 
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-width: 1024px) and (orientation: portrait), (max-height: 560px) {
   .panel {
     top: auto;
     left: 10px;
     right: 10px;
     bottom: calc(10px + env(safe-area-inset-bottom));
     width: auto;
+    /* an opened panel never covers the whole screen on a short window */
+    max-height: calc(100dvh - 20px - env(safe-area-inset-bottom));
+    overflow-y: auto;
   }
 
   .panel-bar {
@@ -589,5 +590,9 @@ output {
   .reset,
   .range::-webkit-slider-thumb {
     transition: none;
+  }
+
+  .spinner {
+    animation: none;
   }
 }

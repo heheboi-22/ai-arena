@@ -171,6 +171,8 @@ export function createProps(mats: Materials, seed: number): Props {
   const floaters: Floater[] = [];
   LAYOUT.floaters.forEach((f, i) => {
     const g = new Group();
+    // named so the camera framing can tell the drifting rocks from things standing on the island
+    g.name = 'floater';
     g.position.set(f.x, f.y, f.z);
     // flattened so a dome of grass can cover the whole top
     const rock = place(rockGeometry(f.r, i * 5.3 + 2, 1), 0, -f.r * 0.25, 0);

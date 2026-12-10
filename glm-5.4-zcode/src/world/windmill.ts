@@ -55,6 +55,8 @@ export function createWindmill(mats: Materials, facing: number): Windmill {
   group.add(mesh(place(new CylinderGeometry(0.07, 0.085, 0.75, 8), 0, 3.375, 0.9, Math.PI / 2 - TILT, 0, 0), mats.woodDark));
 
   const rotor = new Group();
+  // named so the camera framing knows these parts sweep a disc as they turn
+  rotor.name = 'rotor';
   rotor.position.set(0, HUB_Y, HUB_Z);
   rotor.rotation.x = -TILT;
   rotor.add(mesh(place(new CylinderGeometry(0.14, 0.14, 0.42, 10), 0, 0, 0.05, Math.PI / 2, 0, 0), mats.woodDark));

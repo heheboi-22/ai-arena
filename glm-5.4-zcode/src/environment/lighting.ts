@@ -157,7 +157,8 @@ export class Lighting {
     scene.fog = this.fog;
   }
 
-  apply(env: EnvState): void {
+  /** `reach` stretches the haze when the camera sits farther away than usual (see `CameraRig.fogScale`). */
+  apply(env: EnvState, reach = 1): void {
     this.sun.color.copy(env.lightColor);
     this.sun.intensity = env.lightIntensity;
     this.sun.position.copy(env.lightDir).multiplyScalar(30);
@@ -167,7 +168,7 @@ export class Lighting {
     this.hemi.intensity = env.hemiIntensity;
     this.ambient.intensity = env.ambient;
     this.fog.color.copy(env.fogColor);
-    this.fog.near = env.fogNear;
-    this.fog.far = env.fogFar;
+    this.fog.near = env.fogNear * reach;
+    this.fog.far = env.fogFar * reach;
   }
 }
