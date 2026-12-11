@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Pocket World — a tiny floating island diorama in your browser." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏝️</text></svg>" />
+    <title>Pocket World — a tiny floating island</title>
+  </head>
+  <body>
+    <div id="scene-container" aria-label="Pocket World 3D scene"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="brand">
+      <h1>Pocket World</h1>
+      <p>a tiny floating island</p>
+    </header>
+
+    <aside id="panel" aria-label="Pocket World controls">
+      <div class="panel-head">
+        <span class="panel-title">Island controls</span>
+        <button id="collapse-btn" type="button" aria-expanded="true" aria-controls="panel-body" aria-label="Collapse controls">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6.5 8 11l5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div id="panel-body" class="panel-body">
+        <section class="control control-time">
+          <div class="control-row">
+            <label for="time-slider">Time of day</label>
+            <span class="control-value"><output id="time-output" for="time-slider">16:00</output><span id="phase-output" class="phase">Afternoon</span></span>
+          </div>
+          <input id="time-slider" type="range" min="0" max="24" step="0.1" value="16" aria-describedby="time-output phase-output" />
+          <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        </section>
+
+        <section class="control control-weather">
+          <div class="control-row">
+            <span id="weather-label">Weather</span>
+          </div>
+          <div class="segmented" role="group" aria-labelledby="weather-label">
+            <button id="weather-clear" type="button" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Clear
+            </button>
+            <button id="weather-rain" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 15.5a4.2 4.2 0 1 1 .6-8.3A5.5 5.5 0 0 1 18.3 8 3.8 3.8 0 0 1 17.5 15.5H7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 18.5v2M12.5 18.5v2M16.5 18.5v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              Rain
+            </button>
+          </div>
+        </section>
+
+        <section class="control control-wind">
+          <div class="control-row">
+            <label for="wind-slider">Wind</label>
+            <output id="wind-output" class="control-value" for="wind-slider">30%</output>
+          </div>
+          <input id="wind-slider" type="range" min="0" max="100" step="1" value="30" aria-describedby="wind-output" />
+          <div class="ticks" aria-hidden="true"><span>calm</span><span>breezy</span><span>gusty</span></div>
+        </section>
+
+        <section class="control control-lights">
+          <div class="control-row">
+            <span id="lights-label">House lights</span>
+            <button id="lights-switch" type="button" role="switch" aria-checked="false" aria-labelledby="lights-label" aria-describedby="lights-hint">
+              <span class="switch-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p id="lights-hint" class="hint-text">Or click the house itself.</p>
+        </section>
+
+        <button id="reset-btn" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4.5 9a8 8 0 1 1-.6 4.5M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reset world
+        </button>
+      </div>
+    </aside>
+
+    <p class="scene-hint" id="scene-hint">Drag to orbit&nbsp;·&nbsp;Scroll or pinch to zoom&nbsp;·&nbsp;Click the house for lights</p>
+
+    <div id="loader" role="status">
+      <div class="loader-card">
+        <span class="loader-ring" aria-hidden="true"></span>
+        <p>Building your pocket world…</p>
+      </div>
+    </div>
+
+    <div id="error-box" role="alert" hidden>
+      <div class="loader-card">
+        <h2>Oh no — the island couldn't float</h2>
+        <p id="error-message">Your browser could not start WebGL, which Pocket World needs to draw its little island. Try a recent version of Chrome, Firefox, Safari, or Edge with hardware acceleration enabled.</p>
+      </div>
+    </div>
+
+    <noscript><p class="noscript-note">Pocket World needs JavaScript enabled to build its island.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
