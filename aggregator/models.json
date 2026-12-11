@@ -558,5 +558,16 @@
     "color": "#6366F1",
     "effort": "default",
     "harness": "Local"
+  },
+  {
+    "id": "muse-ember-1.1-opencode",
+    "name": "Muse Ember 1.1 (OpenCode)",
+    "port": 5152,
+    "fallbackPort": null,
+    "path": "/muse-ember-1.1-opencode/",
+    "tag": "Muse / Spark",
+    "color": "#F97316",
+    "effort": "default",
+    "harness": "OpenCode"
   }
 ]

@@ -469,6 +469,16 @@ RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
 
+# 5152  muse-ember-1.1-opencode  (Pocket World - procedural floating-island diorama)
+FROM ${NODE_IMAGE} AS m-muse-ember-1.1-opencode
+WORKDIR /src
+COPY muse-ember-1.1-opencode/package.json muse-ember-1.1-opencode/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY muse-ember-1.1-opencode/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
 # ==============================================================================
 # Stage: the console (React + Astryx), built to plain static files
 # ==============================================================================
@@ -553,6 +563,7 @@ COPY --from=m-gemini-4-neon-antigravity /out /srv/models/gemini-4-neon-antigravi
 COPY --from=m-hy4-flash-workbuddy /out /srv/models/hy4-flash-workbuddy
 COPY --from=m-glm-5.4-zcode /out /srv/models/glm-5.4-zcode
 COPY --from=m-qwen4-35b-a3b-local /out /srv/models/qwen4-35b-a3b-local
+COPY --from=m-muse-ember-1.1-opencode /out /srv/models/muse-ember-1.1-opencode
 
 # Installed at /etc/supervisord.conf on purpose: that is the first path
 # supervisorctl searches, so `supervisorctl status` inside the container works

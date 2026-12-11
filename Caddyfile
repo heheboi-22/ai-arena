@@ -72,6 +72,7 @@
 	import route_model hy4-flash-workbuddy 5149
 	import route_model glm-5.4-zcode 5150
 	import route_model qwen4-35b-a3b-local 5151
+	import route_model muse-ember-1.1-opencode 5152
 
 	# --------------------------------------------------------------------------
 	# Aggregator Dashboard & Static Assets
