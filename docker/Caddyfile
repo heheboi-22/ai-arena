@@ -87,6 +87,7 @@
 	import route_model gemini-4-neon-web 5146
 	import route_model gemini-4-neon-antigravity 5147
 	import route_model gpt-6.2-astra-codex 5148
+	import route_model gpt-6.3-astra-codex 5153
 	import route_model hy4-flash-workbuddy 5149
 	import route_model glm-5.4-zcode 5150
 	import route_model qwen4-35b-a3b-local 5151

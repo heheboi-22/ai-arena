@@ -436,6 +436,15 @@ COPY gpt-6.2-astra-codex/ ./
 RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
+# 5153  gpt-6.3-astra-codex  (Pocket World - Three.js floating island, Pine Hollow)
+FROM ${NODE_IMAGE} AS m-gpt-6.3-astra-codex
+WORKDIR /src
+COPY gpt-6.3-astra-codex/package.json gpt-6.3-astra-codex/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY gpt-6.3-astra-codex/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
 # 5149  hy4-flash-workbuddy  (Pocket World - procedural floating-island diorama)
 FROM ${NODE_IMAGE} AS m-hy4-flash-workbuddy
 WORKDIR /src
@@ -558,6 +567,7 @@ COPY --from=m-gemini-4-argon-web /out /srv/models/gemini-4-argon-web
 COPY --from=m-orchestrator-argon-antigravity /out /srv/models/orchestrator-argon-antigravity
 COPY --from=m-gpt-6.2-sol-codex /out /srv/models/gpt-6.2-sol-codex
 COPY --from=m-gpt-6.2-astra-codex /out /srv/models/gpt-6.2-astra-codex
+COPY --from=m-gpt-6.3-astra-codex /out /srv/models/gpt-6.3-astra-codex
 COPY --from=m-gemini-4-neon-web /out /srv/models/gemini-4-neon-web
 COPY --from=m-gemini-4-neon-antigravity /out /srv/models/gemini-4-neon-antigravity
 COPY --from=m-hy4-flash-workbuddy /out /srv/models/hy4-flash-workbuddy

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Pocket World</title>
+  <body>
+    <main></main>
+    <aside>
+      <header>
+        <small>✦ &nbsp; PINE HOLLOW</small>
+        <h1>Pocket World</h1>
+      </header>
+      <section>
+        <label for="time">Time of day</label><output id="clock"></output
+        ><input id="time" type="range" min="0" max="1439" value="960" />
+      </section>
+      <section>
+        Weather
+        <div>
+          <button id="clear">☀ &nbsp;Clear</button
+          ><button id="rain">☂ &nbsp;Rain</button>
+        </div>
+      </section>
+      <section>
+        <label for="wind">Wind strength</label><output id="speed"></output
+        ><input id="wind" type="range" value="30" />
+      </section>
+      <button id="light">House lights <i></i></button
+      ><button id="reset">↺ &nbsp; Reset world</button>
+    </aside>
+    <footer>
+      Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom &nbsp; · &nbsp; Tap
+      house for lights
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

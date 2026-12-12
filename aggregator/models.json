@@ -569,5 +569,16 @@
     "color": "#F97316",
     "effort": "default",
     "harness": "OpenCode"
+  },
+  {
+    "id": "gpt-6.3-astra-codex",
+    "name": "GPT 6.3 Astra (Codex)",
+    "port": 5153,
+    "fallbackPort": null,
+    "path": "/gpt-6.3-astra-codex/",
+    "tag": "OpenAI",
+    "color": "#10A37F",
+    "effort": "low",
+    "harness": "Codex CLI"
   }
 ]
