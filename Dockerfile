@@ -1,5 +1,5 @@
 # ==============================================================================
-# AI Arena: one image, one container, 50 processes
+# AI Arena: one image, one container, one Go process
 # ==============================================================================
 #   docker compose up -d --build     then open http://localhost:8080/
 #
@@ -17,13 +17,14 @@
 # stays quick.
 #
 # Adding a model: copy one stage block below, add one COPY --from line to the
-# runtime stage, then register it in aggregator/models.json and both Caddyfiles
-# (PORT_RULES.md, section 3). The supervisord program for it is generated from
-# models.json at build time, so its port cannot drift from the table.
+# runtime stage, then register it in aggregator/models.json (PORT_RULES.md).
+# The Go server discovers models from the directories under /srv/models at
+# startup, so there is no per-model port or route config to keep in sync.
 # ==============================================================================
 
 ARG NODE_IMAGE=node:24-bookworm-slim
-ARG CADDY_IMAGE=caddy:2-alpine
+ARG GO_IMAGE=golang:1.24-alpine
+ARG RUNTIME_IMAGE=alpine:3.20
 
 # ==============================================================================
 # Stage per model: static bundle into /out
@@ -459,11 +460,31 @@ RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
 
+# 5151  qwen4-35b-a3b-local  (Pocket World - procedural floating-island diorama)
+FROM ${NODE_IMAGE} AS m-qwen4-35b-a3b-local
+WORKDIR /src
+COPY qwen4-35b-a3b-local/package.json ./
+RUN --mount=type=cache,target=/root/.npm npm install --prefer-offline --no-audit --no-fund
+COPY qwen4-35b-a3b-local/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
+# 5152  muse-ember-1.1-opencode  (Pocket World - procedural floating-island diorama)
+FROM ${NODE_IMAGE} AS m-muse-ember-1.1-opencode
+WORKDIR /src
+COPY muse-ember-1.1-opencode/package.json muse-ember-1.1-opencode/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY muse-ember-1.1-opencode/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
 # ==============================================================================
 # Stage: the console (React + Astryx), built to plain static files
 # ==============================================================================
-# models.json stays at aggregator/models.json (the conf stage and arena.sh read
-# it there); the build copies it next to index.html so Caddy serves /models.json.
+# models.json stays at aggregator/models.json (arena.sh reads it there); the
+# build copies it next to index.html so the server can serve /models.json.
 FROM ${NODE_IMAGE} AS m-aggregator
 WORKDIR /src
 COPY aggregator/package.json aggregator/package-lock.json ./
@@ -474,24 +495,21 @@ RUN npm run build \
 
 
 # ==============================================================================
-# Stage: supervisord program per model, straight from models.json
+# Stage: the runtime server, a single static Go binary (server/main.go).
+# Replaces Caddy + supervisord + one busybox httpd per model.
 # ==============================================================================
-FROM ${NODE_IMAGE} AS conf
-COPY aggregator/models.json /src/aggregator/models.json
-COPY docker/gen-models-conf.mjs /gen-models-conf.mjs
-RUN node /gen-models-conf.mjs /src/aggregator/models.json /out/models.conf
+FROM ${GO_IMAGE} AS server
+WORKDIR /src
+COPY server/go.mod server/main.go ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/arena-server .
 
 
 # ==============================================================================
-# Runtime: Caddy routes, one static server per model, all under supervisord
+# Runtime: one Go process serving the console and every model
 # ==============================================================================
-FROM ${CADDY_IMAGE}
+FROM ${RUNTIME_IMAGE}
 
-# supervisor 4.x runs the processes; busybox-extras supplies /usr/sbin/httpd,
-# which the base alpine busybox does not ship.
-RUN apk add --no-cache supervisor busybox-extras
-
-COPY --from=conf /out/models.conf /etc/supervisor.d/models.conf
+COPY --from=server /out/arena-server /usr/local/bin/arena-server
 COPY --from=m-gemini-3.7-flash /out /srv/models/gemini-3.7-flash
 COPY --from=m-gemini-3.8-flash /out /srv/models/gemini-3.8-flash
 COPY --from=m-deepseek-v4.1-flash-coreweave /out /srv/models/deepseek-v4.1-flash-coreweave
@@ -542,13 +560,8 @@ COPY --from=m-gemini-4-neon-web /out /srv/models/gemini-4-neon-web
 COPY --from=m-gemini-4-neon-antigravity /out /srv/models/gemini-4-neon-antigravity
 COPY --from=m-hy4-flash-workbuddy /out /srv/models/hy4-flash-workbuddy
 COPY --from=m-glm-5.4-zcode /out /srv/models/glm-5.4-zcode
-
-# Installed at /etc/supervisord.conf on purpose: that is the first path
-# supervisorctl searches, so `supervisorctl status` inside the container works
-# without arguments. Alpine ships its own /etc/supervisord.conf pointing at
-# /run/supervisord.sock, and it would win otherwise.
-COPY docker/supervisord.conf /etc/supervisord.conf
-COPY docker/Caddyfile /etc/caddy/Caddyfile
+COPY --from=m-qwen4-35b-a3b-local /out /srv/models/qwen4-35b-a3b-local
+COPY --from=m-muse-ember-1.1-opencode /out /srv/models/muse-ember-1.1-opencode
 
 # The console's built output. docker-compose.yml mounts aggregator/dist over it
 # during development, so `npm run build` in aggregator/ is enough to refresh.
@@ -557,5 +570,4 @@ COPY --from=m-aggregator /out /srv/aggregator
 # The only port that leaves the container (compose publishes 8080 -> 8080).
 EXPOSE 8080
 
-CMD ["supervisord", "-c", "/etc/supervisord.conf"]
-
+CMD ["/usr/local/bin/arena-server"]
