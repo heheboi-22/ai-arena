@@ -60,6 +60,7 @@ Setiap agen model AI menjalankan dev server atau preview server-nya pada port be
 | 48 | `gpt-6.2-astra-codex` | GPT 6.2 Astra (Codex) | **5148** | `npx serve -s -l 5148 dist` |
 | 49 | `hy4-flash-workbuddy` | HY 4 Flash (WorkBuddy) | **5149** | `npx serve -s -l 5149 dist` |
 | 50 | `glm-5.4-zcode` | GLM 5.4 (ZCode) | **5150** | `npx serve -s -l 5150 dist` |
+| 53 | `gpt-6.3-astra-codex` | GPT 6.3 Astra (Codex) | **5153** | `npx serve -s -l 5153 dist` |
 
 > [!TIP]
 > **Formula Port**: `5100 + Nomor Urut Model`.

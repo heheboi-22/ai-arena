@@ -49,6 +49,7 @@ Kolom harness dan provider sudah terisi semua.
 | GPT 6 Sol | OpenAI * | xhigh | Zed | OpenAI | `gpt-6-sol-zed` |
 | GPT 6.1 Sol | OpenAI | xhigh | Codex CLI | OpenAI | `gpt-6.1-sol-codex` |
 | GPT 6.2 Astra | OpenAI | xhigh | Codex CLI | OpenAI | `gpt-6.2-astra-codex` |
+| GPT 6.3 Astra | OpenAI | low | Codex CLI | OpenAI | `gpt-6.3-astra-codex` |
 | GLM 5.3 | Zhipu AI | max | CodeBuddy | CodeBuddy | `glm-5.3-codebuddy` |
 | Kimi K2.8 | Moonshot AI | max | CodeBuddy | CodeBuddy | `kimi-k2.8-codebuddy` |
 | Kimi K3.1 Pro | Moonshot AI | default | WorkBuddy | WorkBuddy | `kimi-k3.1-pro-workbuddy` |
