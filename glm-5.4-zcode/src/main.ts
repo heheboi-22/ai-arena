@@ -1,5 +1,17 @@
 import './style.css';
-import { ACESFilmicToneMapping, Group, PCFShadowMap, Scene, Vector3, WebGLRenderer } from 'three';
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  type Object3D,
+  PCFShadowMap,
+  Scene,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
 import { Lighting, createEnvState, sampleEnvironment } from './environment/lighting';
 import { Rain, type Blocker } from './environment/rain';
 import { SkyDome } from './environment/sky';
@@ -22,7 +34,13 @@ import { createWindmill } from './world/windmill';
 
 /** Largest frame step we will ever animate, so a background tab never causes a jump. */
 const MAX_DT = 0.05;
-const PHONE_WIDTH = 720;
+/**
+ * Windows where the control panel docks along the bottom instead of floating
+ * on the left: phones either way round, tablets held in portrait, and any
+ * window too short for the floating panel. Kept identical to the breakpoint
+ * in style.css.
+ */
+const DOCKED_QUERY = '(max-width: 720px), (max-width: 1024px) and (orientation: portrait), (max-height: 560px)';
 
 declare global {
   interface Window {
@@ -66,6 +84,77 @@ function buildBlockers(island: Group, house: ReturnType<typeof createHouse>, win
     });
   }
   return list;
+}
+
+/**
+ * World-space points the camera must keep on screen in its home view: the
+ * outline of the island itself plus the bounding corners of everything
+ * standing on it, the nearby drifting rocks included. The one rock far below,
+ * smoke and clouds are left out on purpose; they may pass the edge of the
+ * frame.
+ */
+function collectLandmarks(root: Group): Vector3[] {
+  root.updateMatrixWorld(true);
+  const points: Vector3[] = [];
+  const matrix = new Matrix4();
+  const spin = new Matrix4();
+  const point = new Vector3();
+
+  // the eight corners of a box, each pushed through a matrix
+  const corners = (bounds: Box3, toWorld: Matrix4) => {
+    for (const x of [bounds.min.x, bounds.max.x]) {
+      for (const y of [bounds.min.y, bounds.max.y]) {
+        for (const z of [bounds.min.z, bounds.max.z]) {
+          points.push(point.set(x, y, z).applyMatrix4(toWorld).clone());
+        }
+      }
+    }
+  };
+
+  const visit = (o: Object3D, rotor: Group | null) => {
+    // the lone rock far below is scenery for tall windows; it may leave the frame
+    if (o.name === 'floater' && o.position.y < -5) return;
+    if (o.name === 'rotor') rotor = o as Group;
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || !mesh.geometry) {
+      for (const child of o.children) visit(child, rotor);
+      return;
+    }
+    if (o.name === 'island') {
+      // the island is round; its bounding box corners would overshoot, so walk the real surface,
+      // densely enough that the rim ring is hit within a fraction of a degree
+      const position = mesh.geometry.getAttribute('position');
+      const stride = Math.max(1, Math.floor(position.count / 600));
+      for (let i = 0; i < position.count; i += stride) {
+        points.push(point.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld).clone());
+      }
+    } else {
+      if (mesh.geometry.boundingBox === null) mesh.geometry.computeBoundingBox();
+      const bounds = mesh.geometry.boundingBox as Box3;
+      const instanced = o as InstancedMesh;
+      if (instanced.isInstancedMesh) {
+        // grass and flowers scatter over the whole island: one box around them
+        // would stick out past the rim at its corners
+        for (let i = 0; i < instanced.count; i++) {
+          instanced.getMatrixAt(i, spin);
+          corners(bounds, matrix.multiplyMatrices(o.matrixWorld, spin));
+        }
+      } else if (rotor) {
+        // the sails sweep a disc as they turn, so take their box again at each
+        // step of a quarter turn (in the rotor's own frame, which spins about z)
+        matrix.copy(rotor.matrixWorld).invert().multiply(o.matrixWorld);
+        for (let step = 0; step < 6; step++) {
+          spin.makeRotationZ((step * Math.PI) / 12).multiply(matrix);
+          corners(bounds, spin.premultiply(rotor.matrixWorld));
+        }
+      } else {
+        corners(bounds, o.matrixWorld);
+      }
+    }
+    for (const child of o.children) visit(child, rotor);
+  };
+  visit(root, null);
+  return points;
 }
 
 function bootstrap(): void {
@@ -153,7 +242,11 @@ function bootstrap(): void {
       state.toggleLights();
       house.press();
     },
-    (hovering) => canvas.classList.toggle('hover', hovering),
+    (hovering) => {
+      canvas.classList.toggle('hover', hovering);
+      // a drag keeps the "grabbing" cursor OrbitControls sets while the button is held
+      canvas.style.cursor = hovering ? 'pointer' : 'grab';
+    },
   );
 
   const panelElement = document.getElementById('panel') as HTMLElement;
@@ -169,15 +262,16 @@ function bootstrap(): void {
     const width = window.innerWidth;
     const height = window.innerHeight;
     renderer.setSize(width, height);
-    // keep the island clear of the panel: docked at the bottom on phones, floating left on desktop
-    if (width <= PHONE_WIDTH) {
+    // keep the island clear of the panel: docked at the bottom on small screens, floating left on desktop
+    if (media(DOCKED_QUERY)) {
       rig.resize(width, height, panelElement.offsetHeight + 20, 0);
     } else {
       rig.resize(width, height, 0, panelElement.offsetWidth + 20);
     }
   }
   window.addEventListener('resize', resize);
-  if (window.innerWidth <= PHONE_WIDTH) panel.setExpanded(false);
+  if (media(DOCKED_QUERY)) panel.setExpanded(false);
+  rig.setFramePoints(collectLandmarks(island));
   resize();
 
   window.__pw = { state, renderer, rig, scene };
@@ -197,7 +291,9 @@ function bootstrap(): void {
     state.tick(dt);
     wind.update(dt, state.wind, reducedMotion);
     sampleEnvironment(state.time, state.rain, env);
-    lighting.apply(env);
+    // the haze is tuned for the opening distance; keep it relative when the camera is farther out
+    const reach = rig.fogScale;
+    lighting.apply(env, reach);
     sky.update(rig.camera, env, state.rain, elapsed);
     renderer.toneMappingExposure = env.exposure;
 
@@ -213,7 +309,7 @@ function bootstrap(): void {
     clouds.update(dt, elapsed, wind, state.rain, reducedMotion);
     smoke.update(dt, wind, env.daylight, reducedMotion);
     house.light.getWorldPosition(lightWorld);
-    pond.update(elapsed, state, wind, env, env.fogNear, env.fogFar, house.light.intensity);
+    pond.update(elapsed, state, wind, env, env.fogNear * reach, env.fogFar * reach, house.light.intensity);
     rain.update(dt, wind, state.rain);
 
     rig.update(dt);

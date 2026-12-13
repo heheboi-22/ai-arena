@@ -36,8 +36,10 @@ export class Picker {
       this.pressed = false;
       const d = this.down;
       this.down = null;
-      if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > d.slop) return;
-      if (this.hit(e)) onPick();
+      const over = this.hit(e);
+      if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) <= d.slop && over) onPick();
+      // a drag may have moved the object out from under the pointer
+      if (e.pointerType === 'mouse') onHover(over);
     };
     dom.addEventListener('pointerup', release);
     dom.addEventListener('pointercancel', () => {
