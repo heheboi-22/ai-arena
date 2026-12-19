@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#7fa9cc" />
+    <meta
+      name="description"
+      content="Pocket World — an interactive 3D diorama of a tiny floating island. Orbit the cottage, change the time of day, bring the rain, and stir up the wind."
+    />
+    <title>Pocket World — a tiny floating island</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%2395bcd8'/%3E%3Ccircle cx='29' cy='12' r='5' fill='%23ffd27d'/%3E%3Cpath d='M8 28c4 9 20 11 25-1-6 3-18 3-25 1z' fill='%238b7666'/%3E%3Cpath d='M6 27c2-7 8-10 13-8 4-4 11-3 14 1 2 3 1 6-1 8-5 3-20 3-26-1z' fill='%237eab5b'/%3E%3Cpath d='M16 21l5-5 5 5z' fill='%23b9563c'/%3E%3Crect x='17.5' y='20.5' width='7' height='5.5' rx='.6' fill='%23f4e2c3'/%3E%3Crect x='20' y='22.5' width='1.7' height='3.5' fill='%2344777a'/%3E%3Crect x='22.3' y='22.3' width='1.5' height='1.5' fill='%23ffcf6e'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <symbol id="icon-sun" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3.6" />
+          <path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5" />
+        </symbol>
+        <symbol id="icon-rain" viewBox="0 0 24 24">
+          <path d="M7.2 14.4h9.3a3.3 3.3 0 0 0 .4-6.58 5.1 5.1 0 0 0-9.72 1.3A2.7 2.7 0 0 0 7.2 14.4Z" />
+          <path d="M8.6 17.2l-.9 2.5M12.2 17.2l-.9 2.5M15.8 17.2l-.9 2.5" />
+        </symbol>
+        <symbol id="icon-wind" viewBox="0 0 24 24">
+          <path d="M3.5 9.2h9.2a2.6 2.6 0 1 0-2.5-3.3M3.5 12.8h14.2a2.6 2.6 0 1 1-2.5 3.3M3.5 16.2h6.2a2.3 2.3 0 1 1-2.2 2.9" />
+        </symbol>
+        <symbol id="icon-lamp" viewBox="0 0 24 24">
+          <path d="M9.2 17.2h5.6M10.2 20.2h3.6M8.6 14.1a5.4 5.4 0 1 1 6.8 0c-.6.5-.9 1-.9 1.7H9.5c0-.7-.3-1.2-.9-1.7Z" />
+          <path d="M12 3.2V2M5.4 5.2 4.6 4.4M18.6 5.2l.8-.8" />
+        </symbol>
+        <symbol id="icon-reset" viewBox="0 0 24 24">
+          <path d="M4.8 12a7.2 7.2 0 1 0 2.3-5.3" />
+          <path d="M4 4.6v4.2h4.2" />
+        </symbol>
+        <symbol id="icon-chevron" viewBox="0 0 24 24">
+          <path d="M6.5 14.5 12 9l5.5 5.5" />
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8.2" />
+          <path d="M12 7.6V12l3 1.8" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="app" class="app">
+      <canvas
+        id="scene"
+        class="scene"
+        tabindex="-1"
+        aria-label="Interactive 3D diorama of a tiny floating island with a cottage, windmill, pond and trees. Drag to orbit, scroll or pinch to zoom, and click the cottage to toggle its lights."
+      ></canvas>
+
+      <div class="atmosphere" aria-hidden="true"></div>
+
+      <div id="house-hint" class="house-hint" aria-hidden="true"></div>
+
+      <aside id="panel" class="panel" aria-label="Pocket World controls">
+        <header class="panel__header">
+          <div class="brand">
+            <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+              <defs>
+                <linearGradient id="brand-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8db8da" />
+                  <stop offset="1" stop-color="#f7d9b0" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="13" fill="url(#brand-sky)" />
+              <circle cx="29" cy="11.5" r="4.4" fill="#ffd27d" />
+              <path d="M8.5 27.6c2.4 5.5 7.1 10.3 11.7 10.3 5 0 9.2-4.5 11-9.6-5.5 2.6-17.2 2.5-22.7-.7Z" fill="#8b7666" />
+              <path d="M6.8 27c1.4-5.2 6-9 11.1-7.8 3.6-3.5 9.8-3.2 12.6.7 1.8 2.6 1.2 6-1 7.9-5.5 2.6-16.9 2.5-22.7-.8Z" fill="#7eab5b" />
+              <path d="M7.2 26.6c1.8-4.1 5.4-6.7 9.6-6.7.3 0 .6 0 .9.1-.8 2.7-.3 5.5 1.4 7.8-4.4.2-8.6-.2-11.9-1.2Z" fill="#95bd6a" />
+              <rect x="22.9" y="16.8" width="1.3" height="2.3" fill="#8f5a48" />
+              <path d="M15.7 21.6 20.5 16.9 25.3 21.6Z" fill="#b9563c" />
+              <rect x="17.4" y="20.8" width="7.2" height="5.6" rx=".7" fill="#f4e2c3" />
+              <rect x="19.2" y="22.6" width="1.8" height="3.8" rx=".3" fill="#44777a" />
+              <rect x="22.1" y="22.4" width="1.6" height="1.6" rx=".2" fill="#ffcf6e" />
+              <circle cx="24.2" cy="23.2" r=".35" fill="#5b4030" />
+            </svg>
+            <div class="brand__text">
+              <h1 class="brand__title">Pocket World</h1>
+              <p class="brand__sub">A tiny floating island</p>
+            </div>
+          </div>
+          <button
+            id="collapse-btn"
+            class="icon-btn"
+            type="button"
+            aria-expanded="true"
+            aria-controls="panel-body"
+            aria-label="Collapse controls"
+            title="Collapse controls"
+          >
+            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron" /></svg>
+          </button>
+        </header>
+
+        <div id="panel-body" class="panel__body">
+          <section class="control control--time">
+            <div class="control__head">
+              <label for="time-slider" class="control__label">Time of day</label>
+              <div class="time-meta">
+                <span id="phase-label" class="phase-label">Golden hour</span>
+                <output id="time-output" class="time-readout" for="time-slider">16:00</output>
+              </div>
+            </div>
+            <div class="range-wrap">
+              <input
+                id="time-slider"
+                class="range range--time"
+                type="range"
+                min="0"
+                max="24"
+                step="0.25"
+                value="16"
+                aria-valuetext="16:00, Golden hour"
+              />
+            </div>
+            <div class="range-ticks" aria-hidden="true">
+              <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+            </div>
+          </section>
+
+          <div class="control-row">
+            <section class="control control--weather">
+              <div class="control__head">
+                <span id="weather-label" class="control__label">Weather</span>
+              </div>
+              <div id="weather-group" class="segmented" role="group" aria-labelledby="weather-label">
+                <button type="button" class="segmented__btn" data-weather="clear" aria-pressed="true">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-sun" /></svg>
+                  <span>Clear</span>
+                </button>
+                <button type="button" class="segmented__btn" data-weather="rain" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-rain" /></svg>
+                  <span>Rain</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="control control--wind">
+              <div class="control__head">
+                <label for="wind-slider" class="control__label">Wind</label>
+                <output id="wind-output" class="control__value" for="wind-slider">30%</output>
+              </div>
+              <div class="range-wrap">
+                <input
+                  id="wind-slider"
+                  class="range range--wind"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="30"
+                  aria-valuetext="30 percent, Gentle breeze"
+                />
+              </div>
+              <div class="range-ticks range-ticks--wind" aria-hidden="true">
+                <span>Still</span><span>Gusty</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="control control--lights">
+            <button id="lights-toggle" class="switch-row" type="button" role="switch" aria-checked="false">
+              <span class="switch-row__icon" aria-hidden="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-lamp" /></svg>
+              </span>
+              <span class="switch-row__text">
+                <span class="switch-row__title">House lights</span>
+                <span id="lights-state" class="switch-row__state">Off</span>
+              </span>
+              <span class="switch" aria-hidden="true"><span class="switch__thumb"></span></span>
+            </button>
+          </section>
+
+          <div class="panel__actions">
+            <button id="reset-btn" class="reset-btn" type="button">
+              <svg class="icon reset-btn__icon" aria-hidden="true"><use href="#icon-reset" /></svg>
+              <span>Reset world</span>
+            </button>
+          </div>
+
+          <div class="guidance" aria-label="Interaction tips">
+            <p id="guide-orbit"><span class="chip">Drag</span> to orbit <span class="sep">·</span> <span class="chip">Scroll</span> or pinch to zoom</p>
+            <p id="guide-lights"><span class="chip chip--warm">Cottage</span> click the house to toggle its lights</p>
+          </div>
+        </div>
+      </aside>
+
+      <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+
+      <div id="loading" class="loading-screen" aria-hidden="true">
+        <div class="loading-card">
+          <span class="loading-spinner"></span>
+          <span>Waking up the island…</span>
+        </div>
+      </div>
+
+      <div id="fallback" class="fallback" role="alert" hidden>
+        <div class="fallback__card">
+          <svg class="fallback__mark" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="13" fill="#f3d7b3" />
+            <circle cx="28" cy="12" r="4.5" fill="#f2b56a" />
+            <path d="M8 27c3 6 17 8 24 0-5 2-17 2-24 0Z" fill="#8b7666" />
+            <path d="M7 26c2-6 8-9 13-7 4-4 10-3 13 1 2 3 1 6-1 8-5 2-18 2-25-2Z" fill="#8db069" />
+          </svg>
+          <h2 id="fallback-title">The island couldn’t be drawn</h2>
+          <p id="fallback-message">
+            Pocket World needs WebGL&nbsp;2 to render its 3D scene. Please try a current version of Chrome, Firefox, Safari or Edge with
+            hardware acceleration enabled.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

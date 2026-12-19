@@ -516,6 +516,26 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/arena-server .
 # ==============================================================================
 # Runtime: one Go process serving the console and every model
 # ==============================================================================
+
+# 5154  deepseek-v4.1-flash-1214-claude-code-max  (Pocket World - Three.js floating island)
+FROM ${NODE_IMAGE} AS m-deepseek-v4.1-flash-1214-claude-code-max
+WORKDIR /src
+COPY deepseek-v4.1-flash-1214-claude-code-max/package.json deepseek-v4.1-flash-1214-claude-code-max/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY deepseek-v4.1-flash-1214-claude-code-max/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
+# 5155  gemini-4-helium-agy-xhigh  (Pocket World - Three.js floating island)
+FROM ${NODE_IMAGE} AS m-gemini-4-helium-agy-xhigh
+WORKDIR /src
+COPY gemini-4-helium-agy-xhigh/package.json gemini-4-helium-agy-xhigh/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY gemini-4-helium-agy-xhigh/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
 FROM ${RUNTIME_IMAGE}
 
 COPY --from=server /out/arena-server /usr/local/bin/arena-server
@@ -572,6 +592,8 @@ COPY --from=m-hy4-flash-workbuddy /out /srv/models/hy4-flash-workbuddy
 COPY --from=m-glm-5.4-zcode /out /srv/models/glm-5.4-zcode
 COPY --from=m-qwen4-35b-a3b-local /out /srv/models/qwen4-35b-a3b-local
 COPY --from=m-muse-ember-1.1-opencode /out /srv/models/muse-ember-1.1-opencode
+COPY --from=m-deepseek-v4.1-flash-1214-claude-code-max /out /srv/models/deepseek-v4.1-flash-1214-claude-code-max
+COPY --from=m-gemini-4-helium-agy-xhigh /out /srv/models/gemini-4-helium-agy-xhigh
 
 # The console's built output. docker-compose.yml mounts aggregator/dist over it
 # during development, so `npm run build` in aggregator/ is enough to refresh.

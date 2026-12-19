@@ -473,7 +473,7 @@
   },
   {
     "id": "orchestrator-argon-antigravity",
-    "name": "Orchestrator (Argon) — Antigravity",
+    "name": "Orchestrator (Argon) \u2014 Antigravity",
     "port": 5144,
     "fallbackPort": null,
     "path": "/orchestrator-argon-antigravity/",
@@ -580,5 +580,27 @@
     "color": "#10A37F",
     "effort": "low",
     "harness": "Codex CLI"
+  },
+  {
+    "id": "deepseek-v4.1-flash-1214-claude-code-max",
+    "name": "DeepSeek v4.1 Flash 1214 (Claude Code Max)",
+    "port": 5154,
+    "fallbackPort": null,
+    "path": "/deepseek-v4.1-flash-1214-claude-code-max/",
+    "tag": "DeepSeek",
+    "color": "#2563EB",
+    "effort": "max",
+    "harness": "Claude Code"
+  },
+  {
+    "id": "gemini-4-helium-agy-xhigh",
+    "name": "Gemini 4 Helium (Antigravity xhigh)",
+    "port": 5155,
+    "fallbackPort": null,
+    "path": "/gemini-4-helium-agy-xhigh/",
+    "tag": "Google",
+    "color": "#1A73E8",
+    "effort": "xhigh",
+    "harness": "Google Antigravity"
   }
 ]
