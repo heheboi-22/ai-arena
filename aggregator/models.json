@@ -602,5 +602,27 @@
     "color": "#1A73E8",
     "effort": "xhigh",
     "harness": "Google Antigravity"
+  },
+  {
+    "id": "claude-opus-5.6-medium",
+    "name": "Claude Opus 5.6 (Medium)",
+    "port": 5156,
+    "fallbackPort": null,
+    "path": "/claude-opus-5.6-medium/",
+    "tag": "Anthropic",
+    "color": "#D97757",
+    "effort": "medium",
+    "harness": "Claude Code"
+  },
+  {
+    "id": "claude-sonnet-5.6-high",
+    "name": "Claude Sonnet 5.6 (High)",
+    "port": 5157,
+    "fallbackPort": null,
+    "path": "/claude-sonnet-5.6-high/",
+    "tag": "Anthropic",
+    "color": "#D97757",
+    "effort": "high",
+    "harness": "Claude Code"
   }
 ]

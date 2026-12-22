@@ -536,6 +536,26 @@ COPY gemini-4-helium-agy-xhigh/ ./
 RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
+
+# 5156  claude-opus-5.6-medium  (Pocket World - Three.js floating island)
+FROM ${NODE_IMAGE} AS m-claude-opus-5.6-medium
+WORKDIR /src
+COPY claude-opus-5.6-medium/package.json claude-opus-5.6-medium/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY claude-opus-5.6-medium/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
+
+# 5157  claude-sonnet-5.6-high  (Pocket World - Three.js floating island)
+FROM ${NODE_IMAGE} AS m-claude-sonnet-5.6-high
+WORKDIR /src
+COPY claude-sonnet-5.6-high/package.json claude-sonnet-5.6-high/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY claude-sonnet-5.6-high/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
 FROM ${RUNTIME_IMAGE}
 
 COPY --from=server /out/arena-server /usr/local/bin/arena-server
@@ -594,6 +614,8 @@ COPY --from=m-qwen4-35b-a3b-local /out /srv/models/qwen4-35b-a3b-local
 COPY --from=m-muse-ember-1.1-opencode /out /srv/models/muse-ember-1.1-opencode
 COPY --from=m-deepseek-v4.1-flash-1214-claude-code-max /out /srv/models/deepseek-v4.1-flash-1214-claude-code-max
 COPY --from=m-gemini-4-helium-agy-xhigh /out /srv/models/gemini-4-helium-agy-xhigh
+COPY --from=m-claude-sonnet-5.6-high /out /srv/models/claude-sonnet-5.6-high
+COPY --from=m-claude-opus-5.6-medium /out /srv/models/claude-opus-5.6-medium
 
 # The console's built output. docker-compose.yml mounts aggregator/dist over it
 # during development, so `npm run build` in aggregator/ is enough to refresh.
