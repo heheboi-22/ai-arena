@@ -1,0 +1,39 @@
+name: Deploy to Vercel
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vercel
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: |
+            aggregator/package-lock.json
+            */package-lock.json
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest --no-audit --no-fund
+
+      - name: Build aggregator and all models
+        env:
+          CI: "1"
+        run: node scripts/build-vercel.mjs --prebuilt --concurrency=4
+
+      - name: Deploy prebuilt output to Vercel
+        run: vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"

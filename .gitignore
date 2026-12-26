@@ -22,3 +22,9 @@ __pycache__/
 
 # Caddy runtime state if it is ever mounted locally
 data/
+
+# Vercel CLI state and assembled static output
+.vercel/
+vercel-out/
+.vercel
+.env*
