@@ -635,5 +635,16 @@
     "color": "#111827",
     "effort": "default",
     "harness": "CodeBuddy"
+  },
+  {
+    "id": "hy4.1-flash",
+    "name": "HY 4.1 Flash",
+    "port": 5159,
+    "fallbackPort": null,
+    "path": "/hy4.1-flash/",
+    "tag": "Tencent",
+    "color": "#5B4B9E",
+    "effort": "default",
+    "harness": "CodeBuddy"
   }
 ]

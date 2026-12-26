@@ -62,6 +62,7 @@ Setiap agen model AI menjalankan dev server atau preview server-nya pada port be
 | 50 | `glm-5.4-zcode` | GLM 5.4 (ZCode) | **5150** | `npx serve -s -l 5150 dist` |
 | 53 | `gpt-6.3-astra-codex` | GPT 6.3 Astra (Codex) | **5153** | `npx serve -s -l 5153 dist` |
 | 58 | `kimi-k3.2-flash` | Kimi K3.2 Flash | **5158** | `npx serve -s -l 5158 dist` |
+| 59 | `hy4.1-flash` | HY 4.1 Flash | **5159** | `npx serve -s -l 5159 dist` |
 
 > [!TIP]
 > **Formula Port**: `5100 + Nomor Urut Model`.

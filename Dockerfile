@@ -566,6 +566,16 @@ COPY kimi-k3.2-flash/ ./
 RUN npm run build \
   && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
 
+
+# 5159  hy4.1-flash  (Pocket World - procedural floating-island diorama)
+FROM ${NODE_IMAGE} AS m-hy4.1-flash
+WORKDIR /src
+COPY hy4.1-flash/package.json hy4.1-flash/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline --no-audit --no-fund
+COPY hy4.1-flash/ ./
+RUN npm run build \
+  && rm -rf /out && mkdir -p /out && cp -a dist/. /out/
+
 FROM ${RUNTIME_IMAGE}
 
 COPY --from=server /out/arena-server /usr/local/bin/arena-server
@@ -627,6 +637,7 @@ COPY --from=m-gemini-4-helium-agy-xhigh /out /srv/models/gemini-4-helium-agy-xhi
 COPY --from=m-claude-sonnet-5.6-high /out /srv/models/claude-sonnet-5.6-high
 COPY --from=m-claude-opus-5.6-medium /out /srv/models/claude-opus-5.6-medium
 COPY --from=m-kimi-k3.2-flash /out /srv/models/kimi-k3.2-flash
+COPY --from=m-hy4.1-flash /out /srv/models/hy4.1-flash
 
 # The console's built output. docker-compose.yml mounts aggregator/dist over it
 # during development, so `npm run build` in aggregator/ is enough to refresh.
