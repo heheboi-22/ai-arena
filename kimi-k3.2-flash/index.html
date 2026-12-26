@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#e9dcc7" />
+    <title>Pocket World — A Tiny Floating Island</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='34' rx='24' ry='9' fill='%237aa35a'/%3E%3Cpath d='M8 34 L32 58 L56 34 Z' fill='%238d8377'/%3E%3Crect x='23' y='18' width='17' height='13' fill='%23f3e6cf'/%3E%3Cpath d='M20 20 L31.5 10 L43 20 Z' fill='%23bd5f42'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="world-canvas" aria-label="Interactive 3D floating island diorama"></canvas>
+
+      <div id="webgl-error" class="error-card" hidden role="alert">
+        <h2>Pocket World needs WebGL</h2>
+        <p id="webgl-error-detail">
+          This miniature world could not start its 3D renderer. Please try a current version of
+          Chrome, Firefox, Edge, or Safari with hardware acceleration enabled.
+        </p>
+      </div>
+
+      <aside class="panel" id="control-panel" aria-label="Pocket World controls">
+        <div class="panel-header">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none">
+                <ellipse cx="20" cy="22" rx="15" ry="5.5" fill="#7fa65d" />
+                <path d="M5 22 L20 35 L35 22 Z" fill="#8f8375" />
+                <path d="M5 22 L20 26.5 L35 22" stroke="#5e8a43" stroke-width="2.4" stroke-linecap="round" />
+                <rect x="15" y="13" width="10" height="7.5" rx="0.8" fill="#f6ead6" />
+                <path d="M12.8 14.5 L20 7.8 L27.2 14.5 Z" fill="#bf6143" />
+                <rect x="18.6" y="15.6" width="2.8" height="4.9" fill="#7a5237" />
+              </svg>
+            </span>
+            <div class="brand-text">
+              <h1>Pocket World</h1>
+              <p id="world-subtitle">A tiny island, a slower moment</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button
+              type="button"
+              class="icon-btn quick-light"
+              id="quick-lights"
+              aria-label="Toggle house lights"
+              aria-pressed="false"
+              title="Toggle house lights"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18h6M10 21h4" />
+                <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="icon-btn collapse-btn"
+              id="collapse-btn"
+              aria-label="Collapse controls"
+              aria-expanded="true"
+              aria-controls="panel-body"
+              title="Collapse controls"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 14 6-6 6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-body" id="panel-body">
+          <section class="control-block">
+            <div class="label-row">
+              <label for="time-slider">Time of day</label>
+              <div class="time-readout">
+                <span class="time-icon" id="time-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                  </svg>
+                </span>
+                <output for="time-slider" id="time-output" class="time-value">16:00</output>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="time-slider"
+              class="slider time-slider"
+              min="0"
+              max="24"
+              step="0.05"
+              value="16"
+              aria-describedby="phase-label"
+            />
+            <div class="slider-meta">
+              <span class="phase-chip" id="phase-label">Golden afternoon</span>
+              <span class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></span>
+            </div>
+          </section>
+
+          <section class="control-block">
+            <div class="label-row" id="weather-label">
+              <span>Weather</span>
+            </div>
+            <div class="segmented" role="group" aria-labelledby="weather-label">
+              <button type="button" class="segment active" data-weather="clear" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M5.2 18.8l1.4-1.4M17.4 6.6l1.4-1.4" />
+                </svg>
+                Clear
+              </button>
+              <button type="button" class="segment" data-weather="rain" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17.5 17H7a4.5 4.5 0 1 1 .9-8.9A5.5 5.5 0 0 1 18.5 9.5 3.8 3.8 0 0 1 17.5 17Z" />
+                  <path d="M8 19.5v1.5M12 19.5v1.5M16 19.5v1.5" />
+                </svg>
+                Rain
+              </button>
+            </div>
+          </section>
+
+          <section class="control-block">
+            <div class="label-row">
+              <label for="wind-slider">Wind</label>
+              <output for="wind-slider" id="wind-output" class="muted-value">30% · Gentle breeze</output>
+            </div>
+            <input
+              type="range"
+              id="wind-slider"
+              class="slider wind-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="30"
+            />
+            <div class="wind-scale" aria-hidden="true"><span>Calm</span><span>Brisk</span></div>
+          </section>
+
+          <div class="panel-divider" role="separator"></div>
+
+          <div class="lights-row">
+            <div class="lights-copy">
+              <label for="lights-toggle" class="lights-title">House lights</label>
+              <p>Click the cottage or flip the switch</p>
+            </div>
+            <button
+              type="button"
+              class="switch"
+              id="lights-toggle"
+              role="switch"
+              aria-checked="false"
+              aria-label="House lights"
+            >
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <button type="button" class="reset-btn" id="reset-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+              <path d="M3.5 4.5v4h4" />
+            </svg>
+            Reset world &amp; view
+          </button>
+
+          <p class="guidance">
+            <span>Drag to orbit · Scroll or pinch to zoom</span>
+            <span>Tap the cottage to warm up its windows</span>
+          </p>
+        </div>
+      </aside>
+
+      <div class="scene-caption" id="scene-caption" aria-live="polite">
+        <span id="caption-dot" class="caption-dot"></span>
+        <span id="caption-text">16:00 · Clear skies</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
