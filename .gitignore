@@ -25,6 +25,7 @@ data/
 
 # Vercel CLI state and assembled static output
 .vercel/
+.cache/
 vercel-out/
 .vercel
 .env*

@@ -27,10 +27,18 @@ jobs:
             aggregator/package-lock.json
             */package-lock.json
 
+      - name: Restore per-model dist cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/vercel-dist
+          key: vercel-dist-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            vercel-dist-${{ runner.os }}-
+
       - name: Install Vercel CLI
         run: npm install -g vercel@latest --no-audit --no-fund
 
-      - name: Build aggregator and all models
+      - name: Build aggregator and changed models
         env:
           CI: "1"
         run: node scripts/build-vercel.mjs --prebuilt --concurrency=4
